@@ -1,0 +1,38 @@
+Resim: 384x288, referans = 3. resim, maxDisp 64, maliyet penceresi 5x5, varsayilan P1 = 8, P2 = 32, yon sayisi 8
+Maliyet hacmi (384x288x64) olusturma suresi: 98.4 ms
+
+1) KENDI SGM ve OPENCV StereoSGBM (referans geometrisinde; kotu piksel = |hata| > 1, yalnizca gecerli pikseller)
+  Yontem                                   gecerli %   sure (ms) kotu piksel %     RMSE OpenCV uyum %
+  OpenCV StereoSGBM                             79.8         4.3           6.7     1.69         100.0
+  Kendi SGM (P1=8, P2=32, 8 yon)                92.2       250.3           9.6     2.46          97.2
+  (Kendi SGM'de sol-sag tutarlilik kontrolu ve alt-piksel acik; bos kalan pikseller kontrolu gecemeyenlerdir. Sure: maliyet hacmi + toplama + karar.)
+
+2) SMOOTHNESS PARAMETRESI TARAMASI (maliyet hacmi ayni, 8 yon; P1 = komsuda 1 farki cezasi, P2 = buyuk ziplama cezasi)
+  Yontem                                   gecerli %   sure (ms) kotu piksel %     RMSE OpenCV uyum %
+  P1 = 0, P2 = 0                                76.2       258.3          20.5     3.92          85.7
+  P1 = 8, P2 = 8                                90.2       240.9          10.9     2.88          95.7
+  P1 = 8, P2 = 32                               92.2       231.8           9.6     2.46          97.2
+  P1 = 8, P2 = 128                              90.9       238.5          10.7     2.25          95.9
+  P1 = 40, P2 = 160                             92.4       235.9          12.8     2.58          92.8
+  P1 = 100, P2 = 400                            92.3       240.2          17.7     2.92          88.0
+
+3) YON SAYISI (P1, P2 sabit; 1 yon = sadece soldan saga yol)
+  Yontem                                   gecerli %   sure (ms) kotu piksel %     RMSE OpenCV uyum %
+  1 yon                                         92.1       141.8          17.4     3.02          88.2
+  2 yon                                         91.8       157.3          11.8     2.58          94.8
+  4 yon                                         91.9       190.0          10.3     2.56          96.7
+  8 yon                                         92.2       237.1           9.6     2.46          97.2
+
+4) SEYREK (SPARSE) STEREO: Canny(50.0, 150.0) kenar pikseli: 15743 (14.2 % resim), blok 9x9, belirsizlik esigi 0.1
+  Yontem                                    hesaplanan %   sure (ms)  ms / 1000 piksel kenarda gecerli kotu piksel %     RMSE
+  OpenCV StereoSGBM                                  0.0         4.3             0.000            86.8           9.1     2.17
+  Kendi SGM (P1=8, P2=32, 8 yon)                   100.0       250.3             2.263            92.7          10.9     2.58
+  Yogun blok esleme, SAD (kendi)                    95.2       329.3             3.128           100.0          21.9     6.02
+  SEYREK blok esleme, SAD                           13.1        46.7             3.235           100.0          21.9     6.02
+  SEYREK blok esleme, SAD + belirsizlik             13.1        45.2             3.132            88.0          15.2     4.32
+  SEYREK blok esleme, ZNCC                          13.1        80.9             5.606           100.0          22.2     8.16
+  SEYREK blok esleme, ZNCC + belirsizlik            13.1        78.5             5.435            91.9          17.4     6.77
+  (Kenar piksellerinde olcum: ayni piksel kumesi icin tum yontemler karsilastirilir; 'kenarda gecerli' = kenarda gercek farki olan piksellerin kacinda fark uretildi.
+   Seyrek yontem kenar disindaki piksellere fark uretmez; yogun yontem tum resme uretir. 'hesaplanan %' = maliyet dongusune giren piksel orani.)
+
+Kaydedilenler (cikti_sgm): referans.png, kenarlar.png, sgm_*.png (JET: mavi uzak, kirmizi yakin, siyah gecersiz), SEYREK_*.png

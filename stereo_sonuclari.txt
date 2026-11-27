@@ -1,0 +1,21 @@
+Resim: 384x288, sol = 3. resim (referans), maxDisp 64, kendi blok 9x9, StereoBM blok 15, StereoSGBM blok 5
+Gercek fark haritasi: tsukuba/truedisp.row3.col3.pgm (ham deger x 0.125; aralik 0 - 28)
+
+FARK HARITALARI (referans geometrisinde; gecerli = fark hesaplanabilen piksel)
+  Yontem                        gecerli %        min     max     ort.   sure (ms) SGBM ile uyum % kotu piksel %     RMSE
+  OpenCV StereoBM                    65.6        0.0    61.7     14.0         4.0            96.5          10.3     2.72
+  OpenCV StereoSGBM                  79.8        0.0    31.0     13.5         4.3           100.0           6.7     1.69
+  Kendi blok esleme, SAD             95.2        0.0    63.0     13.8       364.7            86.6          21.8     5.55
+  Kendi blok esleme, SSD             95.2        0.0    63.0     13.9       311.4            85.3          23.3     5.84
+  Kendi blok esleme, ZNCC            95.2        0.0    63.0     14.4       579.3            85.0          22.9     7.49
+  (SGBM ile uyum: iki haritanin ikisinde de gecerli pikselde |fark| <= 1 olanlarin orani; StereoSGBM referans alinmistir, gercek degildir)
+  Gercek fark haritasi ipucu: SGBM fark / gercek fark ortanca orani = 1.000 (72629 piksel). 1'e yakin degilse --gtmul/--gtdiv ayarini gozden gecir.
+  ZNCC'de dokusuz (varyansi ~0) blok orani (tum maliyet hesaplari icinde): 0.00 %
+
+AYDINLATMA DAYANIKLILIGI: sag resme 1.3 * I + 20 uygulanir (sol ayni); fark haritasi ne kadar degisir
+  Olcu                        degisen piksel % (|fark| > 1)gecerli % (once/sonra)
+  SAD                                               89.2      95.2 / 95.2
+  SSD                                               85.0      95.2 / 95.2
+  ZNCC                                               5.4      95.2 / 95.2
+
+Kaydedilenler (cikti_stereo): her yontem icin *_renkli.png (JET: mavi = kucuk fark = uzak, kirmizi = buyuk fark = yakin, siyah = gecersiz) ve *_gri.png, referans.png, dayaniklilik_*.png
